@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VG Auto Service — Заказ-Наряд</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#0f172a;
+      color:white;
+      min-height:100vh;
+      padding:20px;
+      background-image:
+      linear-gradient(rgba(15,23,42,0.95), rgba(15,23,42,0.95)),
+      url('https://images.unsplash.com/photo-1487754180451-c456f719a1fc?q=80&w=1400');
+      background-size:cover;
+      background-position:center;
+      background-attachment:fixed;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:auto;
+    }
+
+    .header{
+      text-align:center;
+      margin-bottom:30px;
+    }
+
+    .logo{
+      font-size:42px;
+      font-weight:bold;
+      color:#38bdf8;
+      margin-bottom:10px;
+      letter-spacing:2px;
+    }
+
+    .subtitle{
+      color:#cbd5e1;
+      font-size:18px;
+    }
+
+    .card{
+      background:rgba(15,23,42,0.9);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:20px;
+      padding:25px;
+      backdrop-filter:blur(10px);
+      box-shadow:0 10px 40px rgba(0,0,0,0.4);
+      margin-bottom:25px;
+    }
+
+    .card h2{
+      margin-bottom:20px;
+      color:#38bdf8;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+    }
+
+    @media(max-width:700px){
+      .grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .input-group{
+      display:flex;
+      flex-direction:column;
+      margin-bottom:18px;
+    }
+
+    .input-group label{
+      margin-bottom:8px;
+      color:#cbd5e1;
+      font-size:14px;
+    }
+
+    input, textarea{
+      background:#1e293b;
+      border:none;
+      outline:none;
+      color:white;
+      padding:14px;
+      border-radius:12px;
+      font-size:15px;
+    }
+
+    textarea{
+      min-height:120px;
+      resize:vertical;
+    }
+
+    .btn{
+      width:100%;
+      padding:16px;
+      border:none;
+      border-radius:14px;
+      background:#38bdf8;
+      color:#0f172a;
+      font-size:17px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .btn:hover{
+      transform:scale(1.02);
+      background:#0ea5e9;
+    }
+
+    .orders{
+      margin-top:30px;
+    }
+
+    .order{
+      background:#111827;
+      border-radius:16px;
+      padding:20px;
+      margin-bottom:18px;
+      border-left:5px solid #38bdf8;
+    }
+
+    .order h3{
+      color:#38bdf8;
+      margin-bottom:12px;
+    }
+
+    .order p{
+      margin:7px 0;
+      color:#e2e8f0;
+    }
+
+    .date{
+      margin-top:15px;
+      color:#94a3b8;
+      font-size:14px;
+    }
+
+    .empty{
+      text-align:center;
+      color:#94a3b8;
+      padding:20px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo">VG AUTO SERVICE</div>
+    <div class="subtitle">Система заказ-нарядов автосервиса</div>
+  </div>
+
+  <div class="card">
+    <h2>Новый заказ-наряд</h2>
+
+    <div class="grid">
+
+      <div>
+        <div class="input-group">
+          <label>Имя мастера</label>
+          <input type="text" id="master">
+        </div>
+
+        <div class="input-group">
+          <label>Марка и модель автомобиля</label>
+          <input type="text" id="car">
+        </div>
+
+        <div class="input-group">
+          <label>VIN код</label>
+          <input type="text" id="vin">
+        </div>
+
+        <div class="input-group">
+          <label>Гос номер</label>
+          <input type="text" id="number">
+        </div>
+      </div>
+
+      <div>
+        <div class="input-group">
+          <label>Имя владельца</label>
+          <input type="text" id="owner">
+        </div>
+
+        <div class="input-group">
+          <label>Номер телефона</label>
+          <input type="text" id="phone">
+        </div>
+
+        <div class="input-group">
+          <label>Описание нужных работ</label>
+          <textarea id="works"></textarea>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="btn" onclick="saveOrder()">СОХРАНИТЬ ЗАКАЗ-НАРЯД</button>
+  </div>
+
+  <div class="orders">
+    <div class="card">
+      <h2>Сохраненные заказ-наряды</h2>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+  let orders = JSON.parse(localStorage.getItem("vg_orders")) || [];
+
+  function saveOrder(){
+
+    const master = document.getElementById("master").value;
+    const car = document.getElementById("car").value;
+    const vin = document.getElementById("vin").value;
+    const number = document.getElementById("number").value;
+    const owner = document.getElementById("owner").value;
+    const phone = document.getElementById("phone").value;
+    const works = document.getElementById("works").value;
+
+    if(!master || !car || !works){
+      alert("Заполните обязательные поля");
+      return;
+    }
+
+    const now = new Date();
+
+    const order = {
+      master,
+      car,
+      vin,
+      number,
+      owner,
+      phone,
+      works,
+      date: now.toLocaleDateString(),
+      time: now.toLocaleTimeString()
+    };
+
+    orders.unshift(order);
+
+    localStorage.setItem("vg_orders", JSON.stringify(orders));
+
+    renderOrders();
+
+    document.getElementById("master").value = "";
+    document.getElementById("car").value = "";
+    document.getElementById("vin").value = "";
+    document.getElementById("number").value = "";
+    document.getElementById("owner").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("works").value = "";
+
+    alert("Заказ-наряд сохранен");
+  }
+
+  function renderOrders(){
+
+    const ordersList = document.getElementById("ordersList");
+
+    if(orders.length === 0){
+      ordersList.innerHTML = '<div class="empty">Пока нет заказ-нарядов</div>';
+      return;
+    }
+
+    ordersList.innerHTML = "";
+
+    orders.forEach(order => {
+
+      ordersList.innerHTML += `
+        <div class="order">
+
+          <h3>${order.car}</h3>
+
+          <p><strong>Мастер:</strong> ${order.master}</p>
+          <p><strong>VIN:</strong> ${order.vin}</p>
+          <p><strong>Гос номер:</strong> ${order.number}</p>
+          <p><strong>Владелец:</strong> ${order.owner}</p>
+          <p><strong>Телефон:</strong> ${order.phone}</p>
+          <p><strong>Работы:</strong> ${order.works}</p>
+
+          <div class="date">
+            Создан: ${order.date} | ${order.time}
+          </div>
+
+        </div>
+      `;
+    });
+  }
+
+  renderOrders();
+
+</script>
+
+</body>
+</html>
